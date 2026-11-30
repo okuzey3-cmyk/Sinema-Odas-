@@ -7102,8 +7102,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
 (function(){
   var KONU="finduk-sinema-fc45fb1a9b13e7aa113ad1f0";
   var SON={}, SONDURUM="";
-  var YASAK=["sil","unutt","yükle","yukle","aktar","temizle","çıkış","cikis","whatsapp","gönder","gonder","bildir","paylaş","paylas","yedekle","takip"];
-  function ascii(s){return String(s||"").toLowerCase().replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c").replace(/İ/g,"i")}
+  var YASAK=["sil","unutt","yükle","yukle","aktar","temizle","çıkış","cikis","whatsapp","gönder","gonder","bildir","paylaş","paylas","yedekle","takip","kaldır","kaldir","sıfırla","sifirla","takvim","seansa ekle"];
+  /* dugme komutunun hicbir yazili basamayacagi dugmeler: silme, yedek, aktarma, paylasma, dosya indirme */
+  var KILITLI={saveBtn:1,loadBtn:1,importBtn:1,syncBtn:1,shareBtn:1,giftBtn:1,calBtn:1,kNewBtn:1,kNotesClr:1,kSumClr:1,kSaveBtn:1};
+  function ascii(s){return String(s||"").toLowerCase().replace(/\u0307/g,"").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c")}
   function sade(s){return ascii(s).replace(/â/g,"a").trim()}
   function biletAcikMi(){var t=$("ticket"),sc=$("scKesfet");return !!(current&&t&&t.classList.contains("show")&&sc&&sc.classList.contains("on"))}
   function izSorulari(){
@@ -7118,13 +7120,15 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
   function tikla(el){if(el&&!el.disabled){el.click();return true}return false}
   function yaz(id,v){var e=$(id);if(!e)return;e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}
   function gorunur(e){return e&&e.offsetParent!==null}
+  function yasakMi(s){var a=ascii(s);for(var i=0;i<YASAK.length;i++)if(a.indexOf(ascii(YASAK[i]))>=0)return true;return false}
   function metinTikla(m){
-    var a=ascii(m); if(!a)return false;
-    for(var i=0;i<YASAK.length;i++)if(a.indexOf(ascii(YASAK[i]))>=0)return false;
+    var a=ascii(m); if(!a||yasakMi(a))return false;
     var l=document.querySelectorAll("button,.pick,.tile,.mood,.nav,.chip,.tab,.act,.salon");
     for(var j=0;j<l.length;j++){
       /* kayit silebilecek dugmeler atlanir: isaretli "Izledim" ve izledikten sonraki cevaplar (izsonrasi komutu var) */
       if((l[j].id==="seenBtn"&&current&&findIn(K_SEEN,current))||(l[j].closest("#afterBox")&&l[j].classList.contains("ch")))continue;
+      /* dugmenin kendi yazisi da denetlenir ("notlar" yazinca "NOTLARI SIL" basilmasin); raftaki carpi yapimi raftan siler */
+      if(KILITLI[l[j].id]||(l[j].classList.contains("x")&&l[j].closest(".cell"))||yasakMi(l[j].innerText))continue;
       if(gorunur(l[j])&&ascii(l[j].innerText).indexOf(a)>=0){l[j].click();return true}
     }
     return false;
@@ -7144,7 +7148,21 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     zarf:function(){ekran("kesfet");tikla($("surpriseBtn"))},
     zarfac:function(){tikla($("envOpen"))},
     zarfdegis:function(){tikla($("envSkip"))},
-    ruh:function(a){ekran("kesfet");var m=ascii(a);var k={aglamak:"aglamak",gulmek:"kahkaha",gerilmek:"gerilmek",dusunmek:"kafa",fon:"arka plan"}[m]||m;metinTikla(k)},
+    ruh:function(a){
+      /* Secili ruh haline tekrar basmak secimi kaldiriyordu: zaten seciliyse yeni bilet getirilir; "ruh|kapat" secimi kaldirir */
+      ekran("kesfet"); var m=sade(a); if(!m)return;
+      if(m.indexOf("kapa")===0||m.indexOf("temizle")===0){var on=document.querySelector("#moods .mood.on:not(.gem)"); if(on)on.click(); return}
+      var es={aglamak:"aglamak",duygulanmak:"aglamak",gulmek:"gulmek",kahkaha:"gulmek",gerilmek:"gerilmek",dusunmek:"dusunmek",kafa:"dusunmek",fon:"fon","arka plan":"fon"}[m];
+      for(var i=0;es&&i<MOODS.length;i++){if(MOODS[i][0]===es){if(mood===es)draw();else tikla(document.querySelectorAll("#moods .mood:not(.gem)")[i]);return}}
+      metinTikla(m);
+    },
+    inciler:function(a){
+      /* Kesfet'teki "Az bilinen inciler" modunu acar/kapatir; sadece filtre ayari */
+      ekran("kesfet"); var m=sade(a); var b=document.querySelector("#moods .mood.gem"); if(!b)return;
+      if(m.indexOf("kapa")===0||m==="0"){if(gem)b.click()}
+      else if(m.indexOf("ac")===0||m==="1"){if(!gem)b.click()}
+      else if(!m)b.click();
+    },
     sec:function(a){var n=parseInt(a,10);var k=$("strip").children;if(n>=1&&k[n-1])k[n-1].click()},
     favori:function(){tikla($("favBtn"))},
     izlerim:function(){tikla($("wantBtn"))},
@@ -7623,6 +7641,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       if(ptl.length)s+=" "+($("partsLabel").innerText||"Serinin filmleri")+": "+ptl.join(", ")+".";
     }
     if(ek&&ek.id==="scKesfet"){
+      try{var rm=MOODS.filter(function(x){return x[0]===mood})[0]; s+=" Ruh hali seçimi: "+(rm?rm[1].replace(/^\S+\s/,""):"yok")+". Az bilinen inciler "+(gem?"açık":"kapalı")+"."}catch(e){}
       var sb=document.querySelectorAll("#salonRow .salon:not(.yeni)"), so=[], sk=[];
       for(var b1=0;b1<sb.length;b1++){var sp1=sb[b1].querySelector("span"); if(!sp1)continue; (sb[b1].classList.contains("on")?so:sk).push(sp1.innerText)}
       if(so.length||sk.length){
