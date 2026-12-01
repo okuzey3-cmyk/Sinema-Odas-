@@ -7118,6 +7118,13 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     return r;
   }
   function tikla(el){if(el&&!el.disabled){el.click();return true}return false}
+  /* Favori ve Izlerim dugmeleri ac/kapa calisir: yapim zaten listedeyse basmak listeden cikarirdi */
+  function listedeMi(id){var k=id==="favBtn"?K_FAV:(id==="wantBtn"?K_WANT:null);return !!(k&&current&&has(k,current))}
+  function listeyeEkle(id,yer){
+    if(!current)return;
+    if(listedeMi(id)){setTimeout(function(){say("Bu yapım zaten "+yer)},50);return}
+    tikla($(id));
+  }
   function yaz(id,v){var e=$(id);if(!e)return;e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}
   function gorunur(e){return e&&e.offsetParent!==null}
   function yasakMi(s){var a=ascii(s);for(var i=0;i<YASAK.length;i++)if(a.indexOf(ascii(YASAK[i]))>=0)return true;return false}
@@ -7127,6 +7134,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     for(var j=0;j<l.length;j++){
       /* kayit silebilecek dugmeler atlanir: isaretli "Izledim" ve izledikten sonraki cevaplar (izsonrasi komutu var) */
       if((l[j].id==="seenBtn"&&current&&findIn(K_SEEN,current))||(l[j].closest("#afterBox")&&l[j].classList.contains("ch")))continue;
+      /* favorideki ya da listedeki yapimin dugmesine basilmaz: basmak listeden cikarirdi */
+      if(listedeMi(l[j].id))continue;
       /* dugmenin kendi yazisi da denetlenir ("notlar" yazinca "NOTLARI SIL" basilmasin); raftaki carpi yapimi raftan siler */
       if(KILITLI[l[j].id]||(l[j].classList.contains("x")&&l[j].closest(".cell"))||yasakMi(l[j].innerText))continue;
       if(gorunur(l[j])&&ascii(l[j].innerText).indexOf(a)>=0){l[j].click();return true}
@@ -7164,8 +7173,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       else if(!m)b.click();
     },
     sec:function(a){var n=parseInt(a,10);var k=$("strip").children;if(n>=1&&k[n-1])k[n-1].click()},
-    favori:function(){tikla($("favBtn"))},
-    izlerim:function(){tikla($("wantBtn"))},
+    favori:function(){listeyeEkle("favBtn","favorilerde")},
+    izlerim:function(){listeyeEkle("wantBtn","izlenecek listende")},
     izledim:function(){
       /* Zaten izlenenlerdeyse dugmeye basilmaz: basmak kaydi, puani ve notu silerdi. Sadece puan bolumu acilir */
       if(current&&findIn(K_SEEN,current)){openRate();setTimeout(function(){say("Bu yapım zaten izlenenlerde")},50);return}
@@ -7602,7 +7611,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       s+=" Açık bilet: "+$("title").innerText;
       var p=$("score").innerText; if(p&&p!=="—")s+=", TMDB puanı "+p;
       var f=$("facts").innerText; if(f)s+=", "+f.replace(/\s+/g," ").substring(0,80);
-      s+=". Favori düğmesi: "+$("favBtn").innerText.replace(/\s+/g," ")+".";
+      s+=".";
+      try{if(current)s+=" Bu yapım favorilerde "+(has(K_FAV,current)?"VAR":"yok")+", izlenecek listesinde "+(has(K_WANT,current)?"VAR":"yok")+", izlenenlerde "+(has(K_SEEN,current)?"VAR":"yok")+".";}catch(e){}
       var mn=$("myNote"); if(mn&&mn.innerText.trim())s+=" Senin puanın/notun: "+mn.innerText.replace(/\s+/g," ").trim().substring(0,120)+".";
       try{
         if(biletAcikMi()&&findIn(K_SEEN,current)){
