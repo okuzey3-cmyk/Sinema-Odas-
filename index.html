@@ -7681,6 +7681,11 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var bs=document.querySelectorAll("#sellers .seller b"); var bl=[];
       for(var z=0;z<bs.length&&z<8;z++)bl.push((z+1)+") "+bs[z].innerText);
       s+=" Sahne seçimi: "+ol.join(", ")+"."+(bl.length?" Biletçiler: "+bl.join(", ")+".":"");
+      /* secilebilir kategori ve sehirler (sahnesec ile secilir) */
+      var kt=[], st2=[];
+      document.querySelectorAll("#stageCats .chip").forEach(function(c){kt.push(c.innerText.replace(/\s+/g," ").trim())});
+      document.querySelectorAll("#stageCities .chip").forEach(function(c){st2.push(c.innerText.replace(/\s+/g," ").trim())});
+      if(kt.length||st2.length)s+=" Sahne seçenekleri (sahnesec|konser;ankara gibi): kategoriler "+kt.slice(0,12).join(", ")+"; şehirler "+st2.slice(0,12).join(", ")+".";
     }
     var pc=$("personCard");
     if(pc&&pc.classList.contains("show")){
@@ -7795,8 +7800,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
         var ra=$("shelfFind").value; if(ra)s+=" Raf araması: "+ra+".";
       }catch(e){}
       var g=document.querySelectorAll("#grid img"); var ta=[];
-      for(var q=0;q<g.length&&q<10;q++){if(g[q].alt)ta.push(g[q].alt)}
-      s+=" Rafta "+g.length+" film var"+(ta.length?": "+ta.join(", "):"")+".";
+      for(var q=0;q<g.length&&q<10;q++){if(g[q].alt)ta.push((q+1)+") "+g[q].alt)}
+      s+=" Rafta "+g.length+" film var"+(ta.length?": "+ta.join(", ")+" (rafsec|2 ile açılır)":"")+".";
     }
     if(ek&&ek.id==="scKadife"){
       var kst=$("kSetup"); if(kst&&kst.classList.contains("on")){var kn=$("kNotesBox"); if(kn&&kn.innerText)s+=" Kadife ayarları açık. Kadife'nin zevk notları: "+kn.innerText.replace(/\s+/g," ").substring(0,300)+".";}
