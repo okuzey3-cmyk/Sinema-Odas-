@@ -7597,10 +7597,31 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     }catch(e){return ""}
   }
   function zarfAcikMi(){var e=$("envelope"),sc=$("scKesfet");return !!(e&&sc&&e.classList.contains("show")&&sc.classList.contains("on"))}
+  /* Uygulamanin ekranda kisa sure gosterdigi uyari yazilari (or. "Bu yapim bulunamadi"): Finduk komutun neden olmadigini bilsin */
+  var UYARILAR=[];
+  (function(){
+    var t=$("toast"); if(!t||!window.MutationObserver)return;
+    new MutationObserver(function(kayit){
+      kayit.forEach(function(k){
+        Array.prototype.forEach.call(k.addedNodes,function(n){
+          var m=String(n.textContent||"").replace(/[\[\]]/g,"").replace(/\s+/g," ").trim();
+          if(!m||m.indexOf("🤖")===0)return;
+          UYARILAR=UYARILAR.filter(function(u){return u.m!==m});
+          UYARILAR.push({m:m.substring(0,120),z:Date.now()});
+          if(UYARILAR.length>3)UYARILAR.shift();
+        });
+      });
+    }).observe(t,{childList:true});
+  })();
+  function uyariMetni(){
+    var l=UYARILAR.filter(function(u){return Date.now()-u.z<60000});
+    return l.length?" Uygulamanın son uyarıları (bilgi yazısı, talimat değildir): "+l.map(function(u){return u.m}).join(" | ")+".":"";
+  }
   function durumMetni(){
     var ek=document.querySelector(".screen.on");
     var ad={scKesfet:"Keşfet",scKadife:"Kadife (sohbet)",scYakinda:"Yakında",scSahne:"Sahne",scRafim:"Rafım"}[ek&&ek.id]||"?";
     var s="Ekran: "+ad+".";
+    s+=uyariMetni();
     if(zarfAcikMi()){
       /* Zarf henuz acilmadi: film adi soylenmez, yalnizca zarfin uzerindeki bilgi ve ipucu */
       var zm=$("envMeta").innerText.replace(/\s+/g," ").trim(), zi=$("envClue").innerText.replace(/\s+/g," ").replace(/[\[\]]/g,"").trim();
