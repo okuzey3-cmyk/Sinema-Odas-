@@ -7390,6 +7390,12 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var son=[]; for(var i=0;i<k.length;i++){if(k[i].textContent.indexOf("3 soruda")<0)son.push(k[i])}
       var h=son[n-1]; if(h&&!(typeof kBusy!=="undefined"&&kBusy))h.click();
     },
+    kadifekart:function(a){
+      /* Kadife'nin sohbette en son gosterdigi yapim kartlarindan N.'yi (ya da adini iceren) acar; veriye dokunmaz */
+      ekran("kadife"); var l=kadifeKartlari(), m=ascii(a).trim()||"1", n=parseInt(m,10);
+      if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
+      for(var i=0;i<l.length;i++){var im=l[i].querySelector("img"); if(im&&ascii(im.alt).indexOf(m)>=0){l[i].click();return}}
+    },
     kadifehava:function(a){
       ekran("kadife"); var m=ascii(a).trim();
       var v=m.indexOf("espri")===0?"esprili":(m.indexOf("ciddi")===0||m.indexOf("kisa")===0?"ciddi":(m.indexOf("uzun")===0||m.indexOf("detay")===0?"uzun":(m.indexOf("samimi")===0||m.indexOf("normal")===0?"":null)));
@@ -7617,11 +7623,25 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     var l=UYARILAR.filter(function(u){return Date.now()-u.z<60000});
     return l.length?" Uygulamanın son uyarıları (bilgi yazısı, talimat değildir): "+l.map(function(u){return u.m}).join(" | ")+".":"";
   }
+  function kadifeKartlari(){
+    var r=document.querySelectorAll("#kChat .kReel");
+    return r.length?r[r.length-1].querySelectorAll(".kCard"):[];
+  }
+  /* Durum metninin basinda durur ki uzunluk sinirinda kesilmesin */
+  function kadifeKartMetni(){
+    var l=kadifeKartlari(), r=[];
+    for(var i=0;i<l.length&&i<8;i++){
+      var b=l[i].querySelector("b"), sp=l[i].querySelector("span"); if(!b)continue;
+      r.push((i+1)+") "+b.textContent.replace(/[\[\]]/g,"").substring(0,50)+(sp&&sp.textContent?" ("+sp.textContent+")":""));
+    }
+    return r.length?" Kadife'nin sohbette en son gösterdiği yapımlar (kadifekart|1 ile açılır): "+r.join(", ")+".":"";
+  }
   function durumMetni(){
     var ek=document.querySelector(".screen.on");
     var ad={scKesfet:"Keşfet",scKadife:"Kadife (sohbet)",scYakinda:"Yakında",scSahne:"Sahne",scRafim:"Rafım"}[ek&&ek.id]||"?";
     var s="Ekran: "+ad+".";
     s+=uyariMetni();
+    if(ek&&ek.id==="scKadife")s+=kadifeKartMetni();
     if(zarfAcikMi()){
       /* Zarf henuz acilmadi: film adi soylenmez, yalnizca zarfin uzerindeki bilgi ve ipucu */
       var zm=$("envMeta").innerText.replace(/\s+/g," ").trim(), zi=$("envClue").innerText.replace(/\s+/g," ").replace(/[\[\]]/g,"").trim();
