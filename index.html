@@ -7207,6 +7207,19 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var tv=$("tvFragman"); if(tv){tv.remove();return}
       if(document.querySelector("#trailerBox .frame"))renderTrailer();
     },
+    yorumsitesi:function(a){
+      /* Acik biletin IMDb / Beyazperde / Letterboxd yorum baglantisini parlatir; dis siteyi kullanici dokunarak acar */
+      var b=$("revLinks"); if(!biletAcikMi()||!b)return;
+      var l=b.querySelectorAll("a"); if(!l.length)return;
+      var m=ascii(a).replace(/[^a-z0-9]/g,""), n=parseInt(m,10), h=null;
+      if(m&&String(n)===m)h=l[n-1]||null;
+      else if(m){for(var i=0;i<l.length;i++){if(ascii(l[i].textContent).indexOf(m)>=0){h=l[i];break}}}
+      try{(h||b).scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
+      if(!h){if(m)setTimeout(function(){say("Bu yapım için o yorum sitesi yok")},50);return}
+      h.style.outline="3px solid #D9A441"; h.style.outlineOffset="2px";
+      setTimeout(function(){h.style.outline="";h.style.outlineOffset=""},10000);
+      var ad=h.textContent.replace("↗","").trim(); setTimeout(function(){say(ad+" için parlayan düğmeye dokun")},50);
+    },
     nerede:function(a){
       /* Acik biletin "nereden izlenir" logolarini gosterir. TV'de platformu acar; telefonda tarayici dokunmadan uygulama acmaya izin vermedigi icin logoyu parlatir */
       var s=$("where"); if(!current||!s||!/\bshow\b/.test(s.className))return;
@@ -7653,6 +7666,9 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var p=$("score").innerText; if(p&&p!=="—")s+=", TMDB puanı "+p;
       var f=$("facts").innerText; if(f)s+=", "+f.replace(/\s+/g," ").substring(0,80);
       s+=".";
+      var kd=$("kinds"); if(kd&&kd.innerText.trim())s+=" Tür bilgisi: "+kd.innerText.replace(/\s*·\s*/g,", ").replace(/\s+/g," ").trim().substring(0,90)+".";
+      var ys=[]; document.querySelectorAll("#revLinks a").forEach(function(x,i){ys.push((i+1)+") "+x.textContent.replace("↗","").trim())});
+      if(ys.length)s+=" Yorum siteleri: "+ys.join(", ")+" (yorumsitesi ile gösterilir).";
       try{if(current)s+=" Bu yapım favorilerde "+(has(K_FAV,current)?"VAR":"yok")+", izlenecek listesinde "+(has(K_WANT,current)?"VAR":"yok")+", izlenenlerde "+(has(K_SEEN,current)?"VAR":"yok")+".";}catch(e){}
       var mn=$("myNote"); if(mn&&mn.innerText.trim())s+=" Senin puanın/notun: "+mn.innerText.replace(/\s+/g," ").trim().substring(0,120)+".";
       try{
