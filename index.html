@@ -7560,6 +7560,37 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       }catch(e){return}
       b.click();
     },
+    devam:function(a){
+      /* Kaldigin diziler listesinden N.'nin (ya da adini iceren dizinin) biletini acar; ilerleme kaydina dokunmaz */
+      var l=diziListesi(), x=listedenBul(l,a); if(x)yapimAc("tv",x.id,"KALDIĞIN DİZİ");
+    },
+    takipac:function(a){
+      /* Takip edilen yapimlardan N.'nin (ya da adini iceren) biletini acar; takip listesine dokunmaz */
+      var x=listedenBul(takipYapimlari(),a); if(x)yapimAc(x.media,x.id,"TAKİPTEKİ YAPIM");
+    },
+    muzik:function(a){
+      /* Film gecesi menusundeki "film oncesi muzik" dugmeleri: menu kapaliysa acar. Telefonda parlatir (kullanici dokunur), TV'de acar */
+      var m=ascii(a).replace(/[^a-z]/g,""), t=0;
+      if(!document.querySelector(".ov .mzRow")){
+        if(!biletAcikMi())return;
+        try{ovKapatHepsi()}catch(x){}
+        tikla($("nightBtn"));
+      }
+      var iv=setInterval(function(){
+        t++; var r=document.querySelector(".ov .mzRow");
+        if(!r){if(t>20)clearInterval(iv);return}
+        if(t<4)return; /* besteci adi gelince dugmeler yeniden cizilir */
+        clearInterval(iv);
+        var l=r.querySelectorAll("button"), h=null;
+        for(var i=0;m&&i<l.length;i++){if(ascii(l[i].textContent).replace(/[^a-z]/g,"").indexOf(m)>=0){h=l[i];break}}
+        if(h&&window.FINDUK_TV){h.click();return}
+        try{(h||r).scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
+        var p=h||r; p.style.outline="3px solid #D9A441"; p.style.outlineOffset="3px";
+        setTimeout(function(){p.style.outline="";p.style.outlineOffset=""},10000);
+        say((h?h.textContent:"Müzik")+" için parlayan düğmeye dokun");
+        durumYolla();
+      },500);
+    },
     geri:function(){history.back()},
     yenile:function(){location.reload()}
   };
@@ -7591,6 +7622,45 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       try{var yl=new Date().getFullYear(), yg=g.filter(function(x){return x.ek&&new Date(x.ek).getFullYear()===yl}); if(yg.length){var yd=yg.filter(function(x){return x.media==="tv"}).length; r+=" bu yıl "+yg.length+" yapım izledin ("+(yg.length-yd)+" film, "+yd+" dizi);"}}catch(e){}
       return r.substring(0,620);
     }catch(e){return ""}
+  }
+  function temizAd(x){return String(x||"").replace(/[\[\]]/g,"").substring(0,50)}
+  /* Kaldigin diziler: en son guncellenen basta */
+  function diziListesi(){
+    var o=kObj(kDiziKey());
+    return Object.keys(o).filter(function(k){return /^tv:\d+$/.test(k)&&o[k]}).map(function(k){var d=o[k];return{id:+k.slice(3),media:"tv",ad:d.ad,sezon:d.sezon,bolum:d.bolum,tarih:d.tarih||0}})
+      .sort(function(a,b){return b.tarih-a.tarih});
+  }
+  function takipYapimlari(){return get(kTakipKey()).slice().reverse()}
+  function listedenBul(l,a){
+    var m=sade(a)||"1", n=parseInt(m,10);
+    if(String(n)===m)return l[n-1]||null;
+    for(var i=0;i<l.length;i++){if(sade(l[i].ad||l[i].title).indexOf(m)>=0)return l[i]}
+    if(l.length)setTimeout(function(){say("Listede bu adla bir yapım yok")},50);
+    return null;
+  }
+  function yapimAc(media,id,etiket){
+    media=media==="tv"?"tv":"movie";
+    try{ovKapatHepsi()}catch(x){}
+    ekran("kesfet");
+    ask("/"+media+"/"+id,{}).then(function(d){
+      var y=normalize(d,media);
+      if(!y.genre_ids||!y.genre_ids.length)y.genre_ids=(d.genres||[]).map(function(g){return g.id});
+      picks=[y]; renderStrip(etiket); open(y,0,"print"); setTimeout(durumYolla,2500);
+    }).catch(function(){say("Yapım açılamadı, interneti kontrol et")});
+  }
+  function diziMetni(){
+    try{
+      var d=diziListesi().slice(0,6), t=takipYapimlari().slice(0,8), r="";
+      if(d.length)r+=" Kaldığın diziler (devam|1 ile açılır): "+d.map(function(x,i){return (i+1)+") "+temizAd(x.ad)+" "+(parseInt(x.sezon,10)||1)+". sezon "+(parseInt(x.bolum,10)||1)+". bölüm"}).join(", ")+".";
+      if(t.length)r+=" Takipteki yapımlar (takipac|1 ile açılır): "+t.map(function(x,i){return (i+1)+") "+temizAd(x.ad||x.title)}).join(", ")+".";
+      return r;
+    }catch(e){return ""}
+  }
+  /* Acilmamis (bulanik) spoiler yazilari robota gitmez */
+  function spoilersiz(el){
+    var m=el.innerText;
+    el.querySelectorAll(".spoiler:not(.acik)").forEach(function(x){var g=x.innerText||x.textContent; if(g)m=m.split(g).join("(gizli spoiler)")});
+    return m;
   }
   var YORUMISTEK=null, YORUMNO=0;
   function yorumMetni(){
@@ -7670,6 +7740,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var ys=[]; document.querySelectorAll("#revLinks a").forEach(function(x,i){ys.push((i+1)+") "+x.textContent.replace("↗","").trim())});
       if(ys.length)s+=" Yorum siteleri: "+ys.join(", ")+" (yorumsitesi ile gösterilir).";
       try{if(current)s+=" Bu yapım favorilerde "+(has(K_FAV,current)?"VAR":"yok")+", izlenecek listesinde "+(has(K_WANT,current)?"VAR":"yok")+", izlenenlerde "+(has(K_SEEN,current)?"VAR":"yok")+".";}catch(e){}
+      try{if(current&&current.media==="tv"){var dz=kObj(kDiziKey())["tv:"+current.id]; if(dz)s+=" Bu dizide kaldığın yer: "+(parseInt(dz.sezon,10)||1)+". sezon "+(parseInt(dz.bolum,10)||1)+". bölüm."}}catch(e){}
       var mn=$("myNote"); if(mn&&mn.innerText.trim())s+=" Senin puanın/notun: "+mn.innerText.replace(/\s+/g," ").trim().substring(0,120)+".";
       try{
         if(biletAcikMi()&&findIn(K_SEEN,current)){
@@ -7728,8 +7799,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       for(var u=0;u<sk.length&&u<10;u++){var bb=sk[u].querySelector("b"),sp=sk[u].querySelector("span"); if(bb)sl.push((u+1)+") "+bb.innerText+(sp?" ("+sp.innerText+")":""))}
       if(sl.length)s+=" Yakında vizyonda: "+sl.join(", ")+".";
       var ar=document.querySelectorAll("#ajandaBox .ajRow"); var al=[];
-      for(var w=0;w<ar.length&&w<6;w++){var ab=ar[w].querySelector("b"),as=ar[w].querySelector("span"); if(ab)al.push((w+1)+") "+ab.innerText+(as?" - "+as.innerText:""))}
+      for(var w=0;w<ar.length&&w<6;w++){var ab=ar[w].querySelector("b"),as=ar[w].querySelector("span"); var ag=ar[w].previousElementSibling; while(ag&&!ag.classList.contains("ajGun"))ag=ag.previousElementSibling;
+        if(ab)al.push((w+1)+") "+ab.innerText+(as?" - "+as.innerText:"")+(ag?" ("+ag.textContent+")":""))}
       if(al.length)s+=" Ajandan: "+al.join(", ")+".";
+      s+=diziMetni();
       if(!(pc0&&pc0.classList.contains("show")))s+=takipMetni();
     }
     if(ek&&ek.id==="scSahne"){
@@ -7859,6 +7932,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var g=document.querySelectorAll("#grid img"); var ta=[];
       for(var q=0;q<g.length&&q<10;q++){if(g[q].alt)ta.push((q+1)+") "+g[q].alt)}
       s+=" Rafta "+g.length+" film var"+(ta.length?": "+ta.join(", ")+" (rafsec|2 ile açılır)":"")+".";
+      s+=diziMetni();
     }
     if(ek&&ek.id==="scKadife"){
       var kst=$("kSetup"); if(kst&&kst.classList.contains("on")){var kn=$("kNotesBox"); if(kn&&kn.innerText)s+=" Kadife ayarları açık. Kadife'nin zevk notları: "+kn.innerText.replace(/\s+/g," ").substring(0,300)+".";}
@@ -7870,7 +7944,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
         if(kl.length)s+=" Kadife'nin önerdiği devam çipleri: "+kl.join(", ")+".";
       }catch(e){}
       var b=document.querySelectorAll("#kChat .kRow.bot .kBubble");
-      if(b.length)s+=" Kadife'nin son cevabı: "+b[b.length-1].innerText.replace(/\s+/g," ").substring(0,320)+".";
+      if(b.length)s+=" Kadife'nin son cevabı: "+spoilersiz(b[b.length-1]).replace(/\s+/g," ").substring(0,320)+".";
+      s+=diziMetni();
     }
     s=s.replace(/[\r\n"\\]+/g," ");
     return s.substring(0,2300);
