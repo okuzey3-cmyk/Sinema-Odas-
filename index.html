@@ -7935,7 +7935,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       s+=diziMetni();
     }
     if(ek&&ek.id==="scKadife"){
-      var kst=$("kSetup"); if(kst&&kst.classList.contains("on")){var kn=$("kNotesBox"); if(kn&&kn.innerText)s+=" Kadife ayarları açık. Kadife'nin zevk notları: "+kn.innerText.replace(/\s+/g," ").substring(0,300)+".";}
+      var kst=$("kSetup"); if(kst&&kst.classList.contains("on")){var kn=$("kNotesBox"); if(kn&&kn.innerText)s+=" Kadife ayarları açık. Kadife'nin zevk notları: "+kn.innerText.replace(/\s+/g," ").substring(0,300)+".";
+        /* eski sohbet ozetleri (Yeni Sohbet'te kaydedilenler); sadece okunur */
+        try{var ks=kSums().slice(-2).reverse().map(function(x){return String(x.tarih||"")+": "+String(x.ozet||"").replace(/\s+/g," ").substring(0,130)}); s+=" Kadife'nin kayıtlı eski sohbet özetleri: "+(ks.length?ks.join(" | "):"yok")+" (kadifeayar ile ayarlar açılınca görünür).";}catch(e2){}
+      }
       try{
         var kh=localStorage.getItem("sinemaOdasi_kstil")||"";
         s+=" Kadife havası: "+({esprili:"esprili",ciddi:"ciddi ve kısa",uzun:"detaylı"}[kh]||"samimi")+". Kadife sesi "+(kVoice?"açık":"kapalı")+". Ses efektleri "+(sfxAcik()?"açık":"kapalı")+" (sesefekt ile değişir)."+(typeof kBusy!=="undefined"&&kBusy?" Kadife şu an yazıyor.":"");
