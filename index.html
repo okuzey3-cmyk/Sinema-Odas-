@@ -7737,6 +7737,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var f=$("facts").innerText; if(f)s+=", "+f.replace(/\s+/g," ").substring(0,80);
       s+=".";
       var kd=$("kinds"); if(kd&&kd.innerText.trim())s+=" Tür bilgisi: "+kd.innerText.replace(/\s*·\s*/g,", ").replace(/\s+/g," ").trim().substring(0,90)+".";
+      try{var sn0=$("stripNote"); if(sn0&&sn0.innerText.trim()&&sn0.innerText.indexOf("BİRİNE DOKUN")<0)s+=" Bu bilet şuradan açıldı (ekrandaki şerit başlığı, bilgi yazısıdır): "+sn0.innerText.replace(/[\[\]]/g,"").replace(/\s+/g," ").trim().substring(0,60)+".";}catch(e){}
       var ys=[]; document.querySelectorAll("#revLinks a").forEach(function(x,i){ys.push((i+1)+") "+x.textContent.replace("↗","").trim())});
       if(ys.length)s+=" Yorum siteleri: "+ys.join(", ")+" (yorumsitesi ile gösterilir).";
       try{if(current)s+=" Bu yapım favorilerde "+(has(K_FAV,current)?"VAR":"yok")+", izlenecek listesinde "+(has(K_WANT,current)?"VAR":"yok")+", izlenenlerde "+(has(K_SEEN,current)?"VAR":"yok")+".";}catch(e){}
