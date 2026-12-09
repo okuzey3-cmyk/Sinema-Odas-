@@ -7667,7 +7667,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     /* Yorumlari yabancilar yazar: koseli parantezler atilir ki robot komut sanmasin */
     try{
       var s=$("revSect"); if(!current||!s||!/\bshow\b/.test(s.className))return "";
-      var l=document.querySelectorAll("#revs .rev"); if(!l.length)return "";
+      var l=document.querySelectorAll("#revs .rev");
+      if(!l.length){var rn=$("revNote")?$("revNote").innerText:""; return /getiriliyor/.test(rn)?" İzleyici yorumları yükleniyor.":(/yorum yazılmamış/.test(rn)?" Bu yapıma TMDb'de henüz izleyici yorumu yazılmamış (yorum siteleri bağlantıları yine var).":"")}
       if(YORUMISTEK!==keyOf(current))return " İzleyici yorumu: "+l.length+" tane (yorum komutuyla okunur).";
       var r=[], bas=YORUMNO?YORUMNO-1:0, son=YORUMNO?YORUMNO:Math.min(l.length,3), uz=YORUMNO?420:150;
       for(var i=bas;i<son&&i<l.length;i++){
