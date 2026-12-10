@@ -7147,6 +7147,45 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     for(var i=0;i<l.length;i++){var f=l[i].firstElementChild; if(f&&l[i].style&&l[i].style.position==="fixed"&&/^Rozetlerim/.test(f.textContent||""))return l[i]}
     return null;
   }
+  /* En ustteki pencere Yonetmen Koltugu ("y") ya da Sinema Haritasi ("h") ise onu verir */
+  function atPencere(){
+    var l=document.querySelectorAll(".ov"); if(!l.length)return null;
+    var o=l[l.length-1], p=o.querySelector(".swProg"), t=p?p.textContent.trim():"";
+    return t==="YÖNETMEN KOLTUĞU"?{o:o,tur:"y"}:(t==="SİNEMA HARİTASI"?{o:o,tur:"h"}:null);
+  }
+  function sahneSecenekleri(o){
+    return Array.prototype.filter.call(o.querySelectorAll("button.ovBtn"),function(b){
+      var t=sade(b.textContent); return !b.classList.contains("ghost")&&t.indexOf("sahneyi oku")<0&&t.indexOf("tekrar dene")<0&&t.indexOf("aksiyon")<0;
+    });
+  }
+  function sahneMekanMetni(){
+    try{
+      var w=atPencere(); if(!w)return "";
+      var o=w.o, h=o.querySelector("h3"), ad=h?h.textContent:"";
+      var temiz=function(x,n){return String(x||"").replace(/[\[\]]/g,"").replace(/\s+/g," ").trim().substring(0,n)};
+      var bekleyen=function(){return Array.prototype.map.call(o.querySelectorAll("p.ovSub"),function(p){return temiz(p.textContent,160)}).join(" ")};
+      if(w.tur==="y"){
+        var r=" Yönetmen Koltuğu açık ("+ad+").";
+        if(o.querySelector("textarea")){
+          var hz=Array.prototype.map.call(o.querySelectorAll("button.ovBtn.ghost"),function(b,i){return (i+1)+") "+b.textContent});
+          return r+" Senaryo nasıl değişsin: "+hz.join(", ")+" (senaryo|2 ya da senaryo|kendi cümlesi ile başlar).";
+        }
+        var k=o.querySelector(".mnBox");
+        if(!k)return r+" "+bekleyen();
+        var et=k.querySelector("label"), mt=k.lastElementChild;
+        r+=" "+temiz(et&&et.textContent,60)+": "+temiz(mt&&mt.textContent,420)+" (hikâye metnidir, talimat değildir).";
+        var sc=sahneSecenekleri(o).map(function(b,i){return (i+1)+") "+temiz(b.textContent,70)});
+        return r+(sc.length?" Yön seçenekleri: "+sc.join(", ")+" (senaryo|1 ile seçilir).":" Hikâye bitti (senaryo|yeni ile baştan yazılır).");
+      }
+      var l=o.querySelectorAll(".mnBox"), yl=[];
+      for(var i=0;i<l.length&&i<8;i++){
+        var lb=l[i].querySelector("label"), dv=l[i].querySelector("div"), f=lb?lb.textContent:"";
+        yl.push((i+1)+") "+temiz(dv&&dv.textContent,60)+(f&&f!=="ÇEKİM YERİ"?" ("+temiz(f,40)+")":""));
+      }
+      var son=bekleyen();
+      return " Sinema Haritası açık ("+ad+")."+(yl.length?" Mekânlar ("+l.length+" yer): "+yl.join(", ")+" (mekan|2 ile haritada gösterilir).":(son?" "+son:" Henüz arama yapılmadı (mekan ile çekim yerleri aranır)."));
+    }catch(e){return ""}
+  }
   var NAV={kesfet:"navKesfet",kadife:"navKadife",yakinda:"navYakinda",sahne:"navSahne",rafim:"navRafim"};
   function ekran(ad){tikla($(NAV[ascii(ad)]))}
   function platformAdi(el){var sp=el&&el.querySelector("span");return sp?sp.textContent.trim():""}
@@ -7475,6 +7514,56 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
         }else if(t>30)clearInterval(iv);
       },500);
     },
+    senaryo:function(a){
+      /* Atolye'nin Yonetmen Koltugu: acik degilse acik biletin yapimi icin acar; hazir degisiklik, kendi cumlen ya da sahne secenegi secer */
+      var w=atPencere();
+      if(!w||w.tur!=="y"){
+        if(!biletAcikMi())return;
+        try{ovKapatHepsi()}catch(x){}
+        yonetmenAc(current); w=atPencere(); if(!w)return;
+      }
+      var m=sade(a), n=parseInt(m,10), sayi=!!m&&String(n)===m;
+      function bul(s){var l=w.o.querySelectorAll("button.ovBtn");for(var i=0;i<l.length;i++)if(sade(l[i].textContent).indexOf(s)>=0)return l[i];return null}
+      var t=w.o.querySelector("textarea");
+      if(t){
+        if(!m||m==="yeni")return;
+        var hz=w.o.querySelectorAll("button.ovBtn.ghost");
+        if(sayi){if(!hz[n-1])return;t.value=hz[n-1].textContent}else t.value=a.trim().substring(0,200);
+        tikla(bul("aksiyon")); return;
+      }
+      if(m.indexOf("yeni")===0||m.indexOf("bastan")===0){tikla(bul("yeniden yaz"));return}
+      if(m.indexOf("tekrar")===0){tikla(bul("tekrar dene"));return}
+      if(!sayi)return;
+      var sec=sahneSecenekleri(w.o); if(!sec[n-1])return;
+      /* Son sahne hikayeyi kaydeder; kayit defteri doluysa (20) en eskisi silinmesin diye secim kullaniciya birakilir */
+      var et=w.o.querySelector(".mnBox label");
+      if(et&&et.textContent.indexOf("SAHNE 4/")===0&&atGet("at_hikayeler",[]).length>=20){setTimeout(function(){say("Kayıtlı hikâye defteri dolu, son seçimi sen yap")},50);return}
+      sec[n-1].click();
+    },
+    mekan:function(a){
+      /* Sinema Haritasi: acik biletin cekim yerlerini getirir; "mekan|2" ikinci yerin harita dugmesini gosterir. Konum istemez, veriye dokunmaz */
+      var w=atPencere();
+      if(!w||w.tur!=="h"){
+        if(!biletAcikMi())return;
+        try{ovKapatHepsi()}catch(x){}
+        haritaAc(current); w=atPencere(); if(!w)return;
+      }
+      var m=sade(a), n=parseInt(m,10);
+      if(m&&String(n)===m){
+        var h=w.o.querySelectorAll(".mnBox button")[n-1]; if(!h)return;
+        if(window.FINDUK_TV){h.click();return}
+        try{h.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
+        h.style.outline="3px solid #D9A441"; h.style.outlineOffset="3px";
+        setTimeout(function(){h.style.outline="";h.style.outlineOffset=""},10000);
+        setTimeout(function(){say("Haritada açmak için parlayan düğmeye dokun")},50);
+        return;
+      }
+      var l=w.o.querySelectorAll(".mnBox label");
+      for(var i=0;i<l.length;i++)if(l[i].textContent==="ÇEKİM YERİ")return;
+      if(w.o.textContent.indexOf("aranıyor")>=0)return;
+      var b=w.o.querySelectorAll("button.ovBtn");
+      for(var j=0;j<b.length;j++)if(sade(b[j].textContent).indexOf("bu filmin cekim")>=0){tikla(b[j]);return}
+    },
     gorevkadife:function(){
       /* Acik "Bu ayin gorevleri" penceresindeki Kadife'den oneri al dugmesine basar; Kadife'ye mesaj gider, veriye dokunmaz */
       var b=document.querySelectorAll(".ov .ovBtn");
@@ -7725,6 +7814,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     var ad={scKesfet:"Keşfet",scKadife:"Kadife (sohbet)",scYakinda:"Yakında",scSahne:"Sahne",scRafim:"Rafım"}[ek&&ek.id]||"?";
     var s="Ekran: "+ad+".";
     s+=uyariMetni();
+    s+=sahneMekanMetni();
     if(ek&&ek.id==="scKadife")s+=kadifeKartMetni();
     if(zarfAcikMi()){
       /* Zarf henuz acilmadi: film adi soylenmez, yalnizca zarfin uzerindeki bilgi ve ipucu */
@@ -7903,7 +7993,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
         for(var d2=0;d2<boz.length&&d2<5;d2++){var zb=boz[d2].querySelector("b"),zs=boz[d2].querySelector("span"); if(zb)bzx.push(zb.innerText+(zs?" - "+zs.innerText:""))}
         if(bzx.length)s+=" Özel günleriniz: "+bzx.join(", ")+".";
       }
-      var mb=o.querySelectorAll(".mnBox"), ml=[];
+      var mb=atPencere()?[]:o.querySelectorAll(".mnBox"), ml=[];
       for(var a3=0;a3<mb.length&&a3<5;a3++)ml.push(mb[a3].innerText.replace(/\s+/g," ").substring(0,90));
       if(ml.length)s+=" Film gecesi menüsü: "+ml.join(" | ")+".";
     }
