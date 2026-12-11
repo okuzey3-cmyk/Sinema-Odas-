@@ -7186,6 +7186,19 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       return " Sinema Haritası açık ("+ad+")."+(yl.length?" Mekânlar ("+l.length+" yer): "+yl.join(", ")+" (mekan|2 ile haritada gösterilir).":(son?" "+son:" Henüz arama yapılmadı (mekan ile çekim yerleri aranır)."));
     }catch(e){return ""}
   }
+  /* En ustteki pencere Atolye'nin Atmosfer (isik) ekrani ise onu verir */
+  function atmosferPencere(){
+    var l=document.querySelectorAll(".ov"); if(!l.length)return null;
+    var o=l[l.length-1], p=o.querySelector(".swProg");
+    return p&&p.textContent.trim()==="ATMOSFER"?o:null;
+  }
+  function atmosferMetni(){
+    try{
+      var o=atmosferPencere(); if(!o)return "";
+      var h=o.querySelector("h3"), d=o.querySelector(".ovSub");
+      return " Atmosfer ışık ekranı açık ("+(h?h.textContent.replace(/[\[\]]/g,"").substring(0,50):"")+"): "+(d?d.textContent.replace(/\s+/g," ").substring(0,90):"")+" Komutlar: atmosfer|basla, atmosfer|giris, atmosfer|film, atmosfer|isik, kapat. Işık telefonun ekranıdır.";
+    }catch(e){return ""}
+  }
   var NAV={kesfet:"navKesfet",kadife:"navKadife",yakinda:"navYakinda",sahne:"navSahne",rafim:"navRafim"};
   function ekran(ad){tikla($(NAV[ascii(ad)]))}
   function platformAdi(el){var sp=el&&el.querySelector("span");return sp?sp.textContent.trim():""}
@@ -7275,7 +7288,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     raf:function(a){ekran("rafim");var m=ascii(a);tikla($(m.indexOf("izlen")===0&&m!=="izlenecek"?"tabSeen":(m.indexOf("izle")===0?"tabWant":"tabFav")))},
     rafcek:function(){ekran("rafim");tikla($("shelfDrawBtn"))},
     kadife:function(a){ekran("kadife");yaz("kInp",a);tikla($("kSendBtn"))},
-    kapat:function(){var sty=document.querySelector(".story .ovX");if(sty){sty.click();return}var rz=rozetPenceresi();if(rz){var bt=rz.querySelectorAll("button");if(bt.length)bt[bt.length-1].click();return}if(document.querySelector(".ov")){try{ovKapatHepsi()}catch(x){}return}var i=["sheetClose","pClose"];for(var k=0;k<i.length;k++){var e=$(i[k]);if(gorunur(e)){e.click();return}}try{goHome()}catch(x){}},
+    kapat:function(){var sty=document.querySelector(".story .ovX");if(sty){sty.click();return}var rz=rozetPenceresi();if(rz){var bt=rz.querySelectorAll("button");if(bt.length)bt[bt.length-1].click();return}var at=atmosferPencere();if(at){var ax=at.querySelector(".ovX");if(ax){ax.click();return}}if(document.querySelector(".ov")){try{ovKapatHepsi()}catch(x){}return}var i=["sheetClose","pClose"];for(var k=0;k<i.length;k++){var e=$(i[k]);if(gorunur(e)){e.click();return}}try{goHome()}catch(x){}},
     kaydir:function(a){var d=(ascii(a).indexOf("yukari")===0)?-1:1;window.scrollBy({top:d*window.innerHeight*0.8,behavior:"smooth"})},
     dugme:function(a){metinTikla(a)},
     ac:function(a){
@@ -7564,6 +7577,26 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var b=w.o.querySelectorAll("button.ovBtn");
       for(var j=0;j<b.length;j++)if(sade(b[j].textContent).indexOf("bu filmin cekim")>=0){tikla(b[j]);return}
     },
+    atmosfer:function(a){
+      /* Atmosfer isik ekrani: acik degilse acik biletin yapimi icin acar; basla/giris/film/isik dugmesine basar. Veriye dokunmaz */
+      var o=atmosferPencere();
+      if(!o){
+        if(!biletAcikMi())return;
+        try{ovKapatHepsi()}catch(x){}
+        atmosferAc(current); o=atmosferPencere(); if(!o)return;
+      }
+      var m=sade(a); if(!m)return;
+      var h=m.indexOf("basla")===0?"baslat":(m.indexOf("giris")===0?"giris":(m.indexOf("film")===0||m.indexOf("kis")===0?"film":(m.indexOf("isik")===0||m.indexOf("son")===0||m==="ac"?"isiklari ac":"")));
+      if(!h)return;
+      /* dugmeler afisin rengi bulununca cizilir: gelene kadar beklenir */
+      var t=0;
+      (function bas(){
+        if(!document.body.contains(o))return;
+        var l=o.querySelectorAll("button.ovBtn");
+        for(var i=0;i<l.length;i++){if(sade(l[i].textContent).indexOf(h)>=0){l[i].click();setTimeout(durumYolla,500);return}}
+        if(++t<30)setTimeout(bas,500);
+      })();
+    },
     gorevkadife:function(){
       /* Acik "Bu ayin gorevleri" penceresindeki Kadife'den oneri al dugmesine basar; Kadife'ye mesaj gider, veriye dokunmaz */
       var b=document.querySelectorAll(".ov .ovBtn");
@@ -7815,6 +7848,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     var s="Ekran: "+ad+".";
     s+=uyariMetni();
     s+=sahneMekanMetni();
+    s+=atmosferMetni();
     if(ek&&ek.id==="scKadife")s+=kadifeKartMetni();
     if(zarfAcikMi()){
       /* Zarf henuz acilmadi: film adi soylenmez, yalnizca zarfin uzerindeki bilgi ve ipucu */
@@ -7955,7 +7989,6 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
         for(var at2=0;at2<atb.length;at2++){var tt=atb[at2].innerText.replace(/\s+/g," ").trim(); if(tt&&tt.length<40)atx.push(tt)}
         if(amb&&atx.length)s+=" Atölye bölümleri: "+atx.join(", ")+" (atolyemod ile açılır).";
       }
-      if(op&&/^ATMOSFER/i.test(op.innerText)){var atp=o.querySelector(".ovSub"); if(atp)s+=" Atmosfer: "+atp.innerText.replace(/\s+/g," ").substring(0,100)+".";}
       var nk=o.querySelectorAll(".neKart"), nl=[];
       for(var a1=0;a1<nk.length&&a1<8;a1++)nl.push((a1+1)+") "+nk[a1].innerText.replace(/\s+/g," ").trim());
       if(nl.length)s+=" Seçenekler: "+nl.join(", ")+".";
