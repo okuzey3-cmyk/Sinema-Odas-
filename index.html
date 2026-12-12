@@ -8055,7 +8055,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
         var ra=$("shelfFind").value; if(ra)s+=" Raf araması: "+ra+".";
       }catch(e){}
       var g=document.querySelectorAll("#grid img"); var ta=[];
-      for(var q=0;q<g.length&&q<10;q++){if(g[q].alt)ta.push((q+1)+") "+g[q].alt)}
+      for(var q=0;q<g.length&&q<10;q++){if(g[q].alt){var qc=g[q].closest(".cell"),qb=qc&&qc.querySelector(".badge");ta.push((q+1)+") "+g[q].alt+(qb&&qb.innerText?" ("+qb.innerText.replace(/[\[\]]/g,"")+" puanın)":""))}}
       s+=" Rafta "+g.length+" film var"+(ta.length?": "+ta.join(", ")+" (rafsec|2 ile açılır)":"")+".";
       s+=diziMetni();
     }
