@@ -7102,7 +7102,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
 (function(){
   var KONU="finduk-sinema-fc45fb1a9b13e7aa113ad1f0";
   var SON={}, SONDURUM="";
-  var YASAK=["sil","unutt","yükle","yukle","aktar","temizle","çıkış","cikis","whatsapp","gönder","gonder","bildir","paylaş","paylas","yedekle","takip","kaldır","kaldir","sıfırla","sifirla","takvim","seansa ekle"];
+  var YASAK=["sil","unutt","yükle","yukle","aktar","temizle","çıkış","cikis","whatsapp","gönder","gonder","bildir","paylaş","paylas","yedekle","takip","oylat","kaldır","kaldir","sıfırla","sifirla","takvim","seansa ekle"];
   /* dugme komutunun hicbir yazili basamayacagi dugmeler: silme, yedek, aktarma, paylasma, dosya indirme */
   var KILITLI={saveBtn:1,loadBtn:1,importBtn:1,syncBtn:1,shareBtn:1,giftBtn:1,calBtn:1,kNewBtn:1,kNotesClr:1,kSumClr:1,kSaveBtn:1};
   function ascii(s){return String(s||"").toLowerCase().replace(/\u0307/g,"").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c")}
@@ -7490,6 +7490,12 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       ekran("kadife"); var l=kadifeKartlari(), m=ascii(a).trim()||"1", n=parseInt(m,10);
       if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
       for(var i=0;i<l.length;i++){var im=l[i].querySelector("img"); if(im&&ascii(im.alt).indexOf(m)>=0){l[i].click();return}}
+    },
+    kadifebuton:function(a){
+      /* Kadife'nin mesajindaki izinli acma dugmesine basar: "kadifebuton|2" ya da "kadifebuton|pasaport" */
+      ekran("kadife"); var l=kadifeDugmeleri(), m=sade(a)||"1", n=parseInt(m,10);
+      if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
+      for(var i=0;i<l.length;i++){if(sade(l[i].textContent).indexOf(m)>=0){l[i].click();return}}
     },
     kadifehava:function(a){
       ekran("kadife"); var m=ascii(a).trim();
@@ -7882,6 +7888,22 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     var r=document.querySelectorAll("#kChat .kReel");
     return r.length?r[r.length-1].querySelectorAll(".kCard"):[];
   }
+  /* Kadife'nin mesajlarinin altindaki dugmelerden yalnizca pencere/ekran acanlar (izin listesi):
+     gonderme, paylasma, yedek, takvim ve dis siteye giden dugmeler Finduk'a hic gosterilmez ve basilmaz */
+  function kadifeDugmeleri(){
+    var kutu=document.querySelectorAll("#kChat .kActs");
+    for(var i=kutu.length-1;i>=0;i--){
+      var r=Array.prototype.filter.call(kutu[i].querySelectorAll("button.kAct"),function(b){
+        return /(film gecesi menusu|menuyu ac|yil hikayeni ac|biz ekranini ac|pasaportumu ac|gunlugumu ac|ajandami ac|eslestirmeyi baslat)$/.test(sade(b.textContent));
+      });
+      if(r.length)return r;
+    }
+    return [];
+  }
+  function kadifeDugmeMetni(){
+    var r=kadifeDugmeleri().slice(0,5).map(function(b,i){return (i+1)+") "+b.textContent.replace(/[\[\]]/g,"").substring(0,60)});
+    return r.length?" Kadife'nin mesajındaki açma düğmeleri (kadifebuton|1 ile basılır): "+r.join(", ")+".":"";
+  }
   /* Durum metninin basinda durur ki uzunluk sinirinda kesilmesin */
   function kadifeKartMetni(){
     var l=kadifeKartlari(), r=[];
@@ -7899,7 +7921,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     s+=sahneMekanMetni();
     s+=atmosferMetni();
     s+=yarismaMetni();
-    if(ek&&ek.id==="scKadife")s+=kadifeKartMetni();
+    if(ek&&ek.id==="scKadife")s+=kadifeKartMetni()+kadifeDugmeMetni();
     if(zarfAcikMi()){
       /* Zarf henuz acilmadi: film adi soylenmez, yalnizca zarfin uzerindeki bilgi ve ipucu */
       var zm=$("envMeta").innerText.replace(/\s+/g," ").trim(), zi=$("envClue").innerText.replace(/\s+/g," ").replace(/[\[\]]/g,"").trim();
