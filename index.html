@@ -7363,7 +7363,12 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       if(p[1])yaz("noteInput",p.slice(1).join("|"));
       tikla($("saveNote"));
     },
-    profil:function(a){var m=ascii(a);try{switchWho(m.indexOf("o")===0?"oguzhan":"demet")}catch(e){}},
+    profil:function(a){
+      /* sadece Demet ya da Oguzhan: bos ya da bilinmeyen ad yazilirsa profil degismez (eskiden hep Demet'e donerdi) */
+      var m=sade(a),h=m.indexOf("o")===0?"oguzhan":(m.indexOf("d")===0?"demet":"");
+      if(!h){try{say("Hangi profil? Demet ya da Oğuzhan")}catch(e){}return}
+      try{switchWho(h)}catch(e){}
+    },
     yakindasec:function(a){
       ekran("yakinda"); var n=parseInt(a,10)||1; var k=$("soonReel").children;
       if(k[n-1])k[n-1].click();
@@ -8111,7 +8116,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       }
     }catch(e){}
     var ch=$("activeChips").innerText.replace(/\s+/g," ").trim(); if(ch)s+=" Aktif filtreler: "+ch+".";
-    try{s+=" Profil: "+whoName()+".";}catch(e){}
+    try{s+=" Profil: "+whoName()+" (profil|demet ya da profil|oguzhan ile değişir, her profilin rafı ayrıdır).";}catch(e){}
     s+=aliskanlikMetni();
     if(ek&&ek.id==="scRafim"){
       try{
