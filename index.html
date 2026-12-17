@@ -7317,7 +7317,13 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     },
     raf:function(a){ekran("rafim");var m=ascii(a);tikla($(m.indexOf("izlen")===0&&m!=="izlenecek"?"tabSeen":(m.indexOf("izle")===0?"tabWant":"tabFav")))},
     rafcek:function(){ekran("rafim");tikla($("shelfDrawBtn"))},
-    kadife:function(a){ekran("kadife");yaz("kInp",a);tikla($("kSendBtn"))},
+    kadife:function(a){
+      /* Kadife cevap yazarken gonder dugmesi kilitlidir: metin kutusunu doldurup birakmak yerine uyarir; bos metinle de bir sey gondermez */
+      ekran("kadife");
+      if(typeof kBusy!=="undefined"&&kBusy){setTimeout(function(){say("Kadife henüz cevap yazıyor, birazdan tekrar söyle")},50);return}
+      if(!String(a||"").trim())return;
+      yaz("kInp",a);tikla($("kSendBtn"));
+    },
     kapat:function(){var sty=document.querySelector(".story .ovX");if(sty){sty.click();return}var rz=rozetPenceresi();if(rz){var bt=rz.querySelectorAll("button");if(bt.length)bt[bt.length-1].click();return}var at=atmosferPencere()||yarismaPencere();if(at){var ax=at.querySelector(".ovX");if(ax){ax.click();return}}if(document.querySelector(".ov")){try{ovKapatHepsi()}catch(x){}return}var i=["sheetClose","pClose"];for(var k=0;k<i.length;k++){var e=$(i[k]);if(gorunur(e)){e.click();return}}try{goHome()}catch(x){}},
     kaydir:function(a){var d=(ascii(a).indexOf("yukari")===0)?-1:1;window.scrollBy({top:d*window.innerHeight*0.8,behavior:"smooth"})},
     dugme:function(a){metinTikla(a)},
@@ -7926,7 +7932,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     s+=sahneMekanMetni();
     s+=atmosferMetni();
     s+=yarismaMetni();
-    if(ek&&ek.id==="scKadife")s+=kadifeKartMetni()+kadifeDugmeMetni();
+    if(ek&&ek.id==="scKadife"){
+      try{if(typeof kBusy!=="undefined"&&kBusy){var kt0=document.querySelector("#kChat .kRow.typing .kBubble"); s+=" Kadife şu an cevap hazırlıyor"+(kt0&&kt0.textContent?" ("+kt0.textContent.replace(/[\[\]]/g,"").replace(/\s+/g," ").trim().substring(0,60)+")":"")+": yeni kadife komutu şimdi gönderilmez, birkaç saniye bekle."}}catch(e){}
+      s+=kadifeKartMetni()+kadifeDugmeMetni();
+    }
     if(zarfAcikMi()){
       /* Zarf henuz acilmadi: film adi soylenmez, yalnizca zarfin uzerindeki bilgi ve ipucu */
       var zm=$("envMeta").innerText.replace(/\s+/g," ").trim(), zi=$("envClue").innerText.replace(/\s+/g," ").replace(/[\[\]]/g,"").trim();
