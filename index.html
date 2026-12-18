@@ -7315,7 +7315,12 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       setTimeout(function(){h.style.outline="";h.style.outlineOffset=""},10000);
       var ad=platformAdi(h); setTimeout(function(){say(ad+" için parlayan logoya dokun")},50);
     },
-    raf:function(a){ekran("rafim");var m=ascii(a);tikla($(m.indexOf("izlen")===0&&m!=="izlenecek"?"tabSeen":(m.indexOf("izle")===0?"tabWant":"tabFav")))},
+    raf:function(a){
+      /* "izlenecek/izlenecekler/izleyeceklerim" = izleyeceklerim sekmesi; "izlenen/izlenenler/izledim/izlenmis" = izlenenler. Eskiden "izlenecekler" yanlislikla Izlenenler'i aciyordu */
+      ekran("rafim"); var m=ascii(a).trim();
+      var id=(m.indexOf("izlenec")===0||m.indexOf("listem")===0)?"tabWant":((m.indexOf("izlen")===0||m.indexOf("izled")===0)?"tabSeen":(m.indexOf("izle")===0?"tabWant":"tabFav"));
+      tikla($(id));
+    },
     rafcek:function(){ekran("rafim");tikla($("shelfDrawBtn"))},
     kadife:function(a){
       /* Kadife cevap yazarken gonder dugmesi kilitlidir: metin kutusunu doldurup birakmak yerine uyarir; bos metinle de bir sey gondermez */
@@ -8137,7 +8142,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       try{
         var tn={fav:"Favoriler",want:"İzleyeceklerim",seen:"İzlenenler"}[tab]||"?";
         var sr={new:"yeni eklenene göre",score:"puana göre",year:"yıla göre",name:"ada göre"}[$("shelfSort").value]||"";
-        s+=" Raf sekmesi: "+tn+" ("+sr+"). Sayılar: favori "+get(K_FAV).length+", izleyeceklerim "+get(K_WANT).length+", izlenen "+get(K_SEEN).length+".";
+        s+=" Raf sekmesi: "+tn+" ("+sr+") (raf|favori, raf|izlenecek, raf|izlenen ile değişir). Sayılar: favori "+get(K_FAV).length+", izleyeceklerim "+get(K_WANT).length+", izlenen "+get(K_SEEN).length+".";
         var ra=$("shelfFind").value; if(ra)s+=" Raf araması: "+ra+".";
       }catch(e){}
       var g=document.querySelectorAll("#grid img"); var ta=[];
