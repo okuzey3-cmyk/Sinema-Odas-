@@ -7101,7 +7101,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
 /* ===== FINDUK KONTROLU: robottan gelen sesli komutlar (ntfy.sh uzerinden) ===== */
 (function(){
   var KONU="finduk-sinema-fc45fb1a9b13e7aa113ad1f0";
-  var SON={}, SONDURUM="";
+  var SON={}, SONDURUM=""; var SON_FILTRE_UYARI="";
   var YASAK=["sil","unutt","yükle","yukle","aktar","temizle","çıkış","cikis","whatsapp","gönder","gonder","bildir","paylaş","paylas","yedekle","takip","oylat","kaldır","kaldir","sıfırla","sifirla","takvim","seansa ekle"];
   /* dugme komutunun hicbir yazili basamayacagi dugmeler: silme, yedek, aktarma, paylasma, dosya indirme */
   var KILITLI={saveBtn:1,loadBtn:1,importBtn:1,syncBtn:1,shareBtn:1,giftBtn:1,calBtn:1,kNewBtn:1,kNotesClr:1,kSumClr:1,kSaveBtn:1};
@@ -7344,16 +7344,20 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     },
     filtre:function(a){
       var AL={kategori:"catSelect",ne:"catSelect",yapim:"catSelect",tur:"genreSelect",oyuncu:"starSelect",sure:"runSelect",kimle:"ageSelect",platform:"platformSelect",yil:"yearSelect",puan:"scoreSelect"};
-      ekran("kesfet");
+      ekran("kesfet"); var bulunamadi=[];
       a.split(";").forEach(function(c){
-        var q=c.split("="); if(q.length<2)return;
-        var e=$(AL[ascii(q[0]).trim()]); if(!e)return;
+        var q=c.split("="); if(q.length<2){if(c.trim())bulunamadi.push(c.trim());return}
+        var e=$(AL[ascii(q[0]).trim()]); if(!e){bulunamadi.push(q[0].trim());return}
         var v=ascii(q[1]).replace(/['’]/g,"").trim(); if(!v)return;
+        var bul=false;
         for(var i=0;i<e.options.length;i++){
-          if(ascii(e.options[i].text).replace(/['’]/g,"").indexOf(v)>=0||ascii(e.options[i].value)===v){e.selectedIndex=i;e.dispatchEvent(new Event("change",{bubbles:true}));break}
+          if(ascii(e.options[i].text).replace(/['’]/g,"").indexOf(v)>=0||ascii(e.options[i].value)===v){e.selectedIndex=i;e.dispatchEvent(new Event("change",{bubbles:true}));bul=true;break}
         }
+        if(!bul)bulunamadi.push(q[0].trim()+"="+q[1].trim());
       });
       tikla($("sheetApply"));
+      /* uygulanamayan secimler sessizce yutulmaz: ekranda uyari, durumda bildirim */
+      if(bulunamadi.length){SON_FILTRE_UYARI=bulunamadi.join(", ").substring(0,80);setTimeout(function(){say("Filtrede bulunamadı: "+SON_FILTRE_UYARI)},400)}else SON_FILTRE_UYARI="";
     },
     filtreac:function(){
       /* Filtre penceresini acar (uygulamaz); secenekler durum metninde bildirilir, filtre komutuyla secilir */
