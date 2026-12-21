@@ -7229,6 +7229,13 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       return r+" "+b+(yarismaDugme(o,"tekrar dene")?" (yarisma|basla ile tekrar denenir).":"");
     }catch(e){return ""}
   }
+  /* Televizyondaki "uc muhurlu zarf" penceresi (bilet cekilince cikar); telefonda bos doner */
+  function tvZarflar(){return document.querySelectorAll(".ov .tvZarf")}
+  function tvZarfSec(a){
+    var m=sade(a), n=parseInt(m,10);
+    if(!(n>=1))n=m.indexOf("iki")===0?2:(m.indexOf("uc")===0?3:1);
+    var z=tvZarflar()[n-1]; if(z&&!document.querySelector(".ov .tvZarf.acil"))z.click();
+  }
   var NAV={kesfet:"navKesfet",kadife:"navKadife",yakinda:"navYakinda",sahne:"navSahne",rafim:"navRafim"};
   function ekran(ad){tikla($(NAV[ascii(ad)]))}
   function platformAdi(el){var sp=el&&el.querySelector("span");return sp?sp.textContent.trim():""}
@@ -7237,7 +7244,11 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     ara:function(a){ekran("kesfet");yaz("findInput",a);tikla($("findBtn"))},
     bilet:function(){ekran("kesfet");tikla($("drawBtn"))},
     zarf:function(){ekran("kesfet");tikla($("surpriseBtn"))},
-    zarfac:function(){tikla($("envOpen"))},
+    zarfac:function(a){
+      /* Televizyonda uc muhurlu zarf masadaysa N.'nin muhrunu kirar; yoksa surpriz zarfi acar */
+      if(tvZarflar().length){tvZarfSec(a);return}
+      tikla($("envOpen"));
+    },
     zarfdegis:function(){tikla($("envSkip"))},
     ruh:function(a){
       /* Secili ruh haline tekrar basmak secimi kaldiriyordu: zaten seciliyse yeni bilet getirilir; "ruh|kapat" secimi kaldirir */
@@ -7254,7 +7265,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       else if(m.indexOf("ac")===0||m==="1"){if(!gem)b.click()}
       else if(!m)b.click();
     },
-    sec:function(a){var n=parseInt(a,10);var k=$("strip").children;if(n>=1&&k[n-1])k[n-1].click()},
+    sec:function(a){if(tvZarflar().length){tvZarfSec(a);return}var n=parseInt(a,10);var k=$("strip").children;if(n>=1&&k[n-1])k[n-1].click()},
     favori:function(){listeyeEkle("favBtn","favorilerde")},
     izlerim:function(){listeyeEkle("wantBtn","izlenecek listende")},
     izledim:function(){
@@ -7972,8 +7983,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       }catch(e){}
       s+=yorumMetni();
     }
+    var tz=tvZarflar().length;
+    if(tz)s+=" Televizyonda "+tz+" mühürlü zarf masada, hangisinde hangi film olduğu gizli (zarfac|1, zarfac|2 ya da zarfac|3 ile biri açılır, kapat vazgeçer).";
     var pk=$("strip").children;
-    if(pk.length>1&&!zarfAcikMi()){
+    if(pk.length>1&&!zarfAcikMi()&&!tz){
       var ad=[]; for(var i=0;i<pk.length&&i<8;i++){var im=pk[i].querySelector("img"); if(im&&im.alt)ad.push((i+1)+") "+im.alt)}
       s+=" Adaylar: "+ad.join(", ")+".";
     }
