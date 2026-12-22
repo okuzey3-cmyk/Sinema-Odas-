@@ -7382,10 +7382,14 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       tikla($("sheetApply"));
     },
     puanla:function(a){
+      /* Gecersiz puan (yanlis duyulan soz) ya da acik yapim yokken hicbir sey kaydedilmez: eskiden puansiz "izlendi" kaydi olusabiliyordu */
       var p=a.split("|"); var n=parseInt(p[0],10);
+      if(!current){say("Önce bir yapım aç");return}
+      if(!(n>=1)){say("Puanı anlayamadım (1-10 arası söyle)");return}
       try{openRate()}catch(e){}
       var y=$("stars").children; if(n>y.length&&y.length)n=Math.max(1,Math.round(n*y.length/10));
-      if(n>=1&&y[n-1])y[n-1].click();
+      if(!(y[n-1])){say("Puan verilemedi");return}
+      y[n-1].click();
       if(p[1])yaz("noteInput",p.slice(1).join("|"));
       tikla($("saveNote"));
     },
@@ -8147,6 +8151,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       }
     }catch(e){}
     var ch=$("activeChips").innerText.replace(/\s+/g," ").trim(); if(ch)s+=" Aktif filtreler: "+ch+".";
+    try{if(current&&biletAcikMi())s+=" Puan vermek için puanla|7 ya da puanla|7|notum (1-10; açık yapım kaydedilir).";}catch(e){}
     try{s+=" Profil: "+whoName()+" (profil|demet ya da profil|oguzhan ile değişir, her profilin rafı ayrıdır).";}catch(e){}
     s+=aliskanlikMetni();
     if(ek&&ek.id==="scRafim"){
