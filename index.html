@@ -7413,20 +7413,25 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     },
     yakindasec:function(a){
       ekran("yakinda"); var n=parseInt(a,10)||1; var k=$("soonReel").children;
-      if(k[n-1])k[n-1].click();
+      if(k[n-1]){k[n-1].click();return}
+      setTimeout(function(){say(k.length?("Yakında şeridinde "+k.length+" yapım var, 1 ile "+k.length+" arası bir numara söyle"):"Yakında şeridi şu an boş")},50);
     },
     ajandaac:function(a){
       ekran("yakinda"); var n=parseInt(a,10)||1; var k=document.querySelectorAll("#ajandaBox .ajRow");
-      if(k[n-1])k[n-1].click();
+      if(k[n-1]){k[n-1].click();return}
+      setTimeout(function(){say(k.length?("Ajandada "+k.length+" satır var, 1 ile "+k.length+" arası bir numara söyle"):"Ajanda şu an boş")},50);
     },
     sahnesec:function(a){
       ekran("sahne");
       /* "konser;ankara" gibi birden fazla secim tek seferde; her tiklamadan sonra cipler yeniden cizilir */
+      var yok=[];
       ascii(a).split(/[;,]/).forEach(function(par){
         var m=par.trim(); if(!m)return;
         var l=document.querySelectorAll("#stageCats .chip,#stageCities .chip");
         for(var i=0;i<l.length;i++){if(ascii(l[i].innerText).indexOf(m)>=0){l[i].click();return}}
+        yok.push(m);
       });
+      if(yok.length)setTimeout(function(){say("Sahnede bulunamadı: "+yok.join(", "))},50);
     },
     biletci:function(a){
       /* Sahne'deki N. biletci baglantisini (ya da adini iceren) acar; tarayici acilir penceresi engelleyebilir */
@@ -7436,7 +7441,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     },
     rafsec:function(a){
       ekran("rafim"); var n=parseInt(a,10)||1; var k=document.querySelectorAll("#grid .cell");
-      if(k[n-1])k[n-1].click();
+      if(k[n-1]){k[n-1].click();return}
+      setTimeout(function(){say(k.length?("Rafta "+k.length+" yapım görünüyor, 1 ile "+k.length+" arası bir numara söyle"):"Rafta gösterilecek yapım yok")},50);
     },
     rafara:function(a){ekran("rafim");yaz("shelfFind",a)},
     rafsirala:function(a){
