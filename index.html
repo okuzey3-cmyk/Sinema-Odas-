@@ -7247,7 +7247,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
   function platformAdi(el){var sp=el&&el.querySelector("span");return sp?sp.textContent.trim():""}
   var KOMUT={
     sekme:function(a){ekran(a)},
-    ara:function(a){ekran("kesfet");yaz("findInput",a);tikla($("findBtn"))},
+    ara:function(a){
+      /* Bos arama sessizce yutulmaz: ne aranacagi sorulur */
+      if(!String(a||"").trim()){ekran("kesfet");setTimeout(function(){say("Ne arayayım? Film, dizi ya da kişi adı söyle")},50);return}
+      ekran("kesfet");yaz("findInput",a);tikla($("findBtn"))},
     bilet:function(){ekran("kesfet");tikla($("drawBtn"))},
     zarf:function(){ekran("kesfet");tikla($("surpriseBtn"))},
     zarfac:function(a){
@@ -7262,7 +7265,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       if(m.indexOf("kapa")===0||m.indexOf("temizle")===0){var on=document.querySelector("#moods .mood.on:not(.gem)"); if(on)on.click(); return}
       var es={aglamak:"aglamak",duygulanmak:"aglamak",gulmek:"gulmek",kahkaha:"gulmek",gerilmek:"gerilmek",dusunmek:"dusunmek",kafa:"dusunmek",fon:"fon","arka plan":"fon"}[m];
       for(var i=0;es&&i<MOODS.length;i++){if(MOODS[i][0]===es){if(mood===es)draw();else tikla(document.querySelectorAll("#moods .mood:not(.gem)")[i]);return}}
-      metinTikla(m);
+      /* Taninmayan ruh hali (yanlis duyulan kelime) sessizce yutulmaz */
+      if(!metinTikla(m))setTimeout(function(){say("Ruh hali bulunamadı: "+String(a).substring(0,30)+". Ağlamak, gülmek, gerilmek, düşünmek ya da fon de")},50);
     },
     inciler:function(a){
       /* Kesfet'teki "Az bilinen inciler" modunu acar/kapatir; sadece filtre ayari */
