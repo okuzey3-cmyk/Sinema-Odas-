@@ -7244,6 +7244,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     if(!id&&String(ad||"").trim()){setTimeout(function(){say("Hangi ekran? Keşfet, Kadife, Yakında, Sahne ya da Rafım")},50);return}
     tikla($(id));
   }
+  /* Listede olmayan numara sessizce yutulmaz: ekranda uyari cikar, veriye dokunulmaz */
+  function numUyari(k,ad){setTimeout(function(){say(k.length?(ad+" "+k.length+" yapım var, 1 ile "+k.length+" arası bir numara söyle"):(ad+" şu an boş"))},50)}
   function platformAdi(el){var sp=el&&el.querySelector("span");return sp?sp.textContent.trim():""}
   var KOMUT={
     sekme:function(a){ekran(a)},
@@ -7478,7 +7480,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     },
     nebaska:function(){var l=document.querySelectorAll(".ov button");for(var i=0;i<l.length;i++){if(ascii(l[i].innerText).indexOf("baska 6")>=0){l[i].click();return}}},
     nebastan:function(){var l=document.querySelectorAll(".ov button");for(var i=0;i<l.length;i++){if(ascii(l[i].innerText).indexOf("bastan")>=0){l[i].click();return}}},
-    ovsec:function(a){var n=parseInt(a,10)||1;var k=document.querySelectorAll(".ov .ovGrid > div");if(k[n-1])k[n-1].click()},
+    ovsec:function(a){var n=parseInt(a,10)||1;var k=document.querySelectorAll(".ov .ovGrid > div");if(k[n-1]){k[n-1].click();return}if(k.length)numUyari(k,"Açık pencerede")},
     filmgecesi:function(){tikla($("nightBtn"))},
     kadifesor:function(){tikla($("askBtn"))},
     eslestir:function(a){
@@ -7529,11 +7531,13 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     },
     paketsec:function(a){
       ekran("kesfet"); var n=parseInt(a,10)||1; var k=document.querySelectorAll("#freshReel .soonCard");
-      if(k[n-1])k[n-1].click();
+      if(k[n-1]){k[n-1].click();return}
+      numUyari(k,"Yeni paket şeridinde");
     },
     zevksec:function(a){
       ekran("kesfet"); var n=parseInt(a,10)||1; var k=document.querySelectorAll("#forYouReel .soonCard");
-      if(k[n-1])k[n-1].click();
+      if(k[n-1]){k[n-1].click();return}
+      numUyari(k,"Sana özel şeritte");
     },
     kadifeayar:function(){ekran("kadife");tikla($("kSetBtn"))},
     kadifeoner:function(a){
@@ -7570,11 +7574,13 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     },
     benzer:function(a){
       var n=parseInt(a,10)||1; var k=document.querySelectorAll("#simReel .simCard");
-      if(k[n-1])k[n-1].click();
+      if(k[n-1]){k[n-1].click();return}
+      if(current)numUyari(k,"Benzer yapım şeridinde");
     },
     seri:function(a){
       var n=parseInt(a,10)||1; var k=document.querySelectorAll("#parts .part");
-      if(k[n-1]&&k[n-1].className.indexOf("now")<0)k[n-1].click();
+      if(k[n-1]){if(k[n-1].className.indexOf("now")<0)k[n-1].click();return}
+      if(current&&k.length)setTimeout(function(){say("Serinin "+k.length+" yapımı var, 1 ile "+k.length+" arası bir numara söyle")},50);
     },
     oyuncu:function(a){
       /* Acik biletteki N. oyuncunun (ya da adini iceren oyuncunun) kisi kartini acar; "yonetmen" yonetmeni acar */
@@ -7587,7 +7593,8 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     kisifilm:function(a){
       /* Acik kisi kartindaki N. yapimi acar */
       var n=parseInt(a,10)||1; var k=document.querySelectorAll("#pGrid .cell");
-      if(k[n-1])k[n-1].click();
+      if(k[n-1]){k[n-1].click();return}
+      if(k.length)numUyari(k,"Kişi kartında");
     },
     rafac:function(a){
       var p=a.split(/[;|]/), m=ascii(p[0]).trim(), q=(p[1]||"1").trim();
