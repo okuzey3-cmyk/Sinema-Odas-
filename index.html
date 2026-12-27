@@ -7832,9 +7832,42 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
         durumYolla();
       },500);
     },
+    sonizlenen:function(a){listeAc(K_SEEN,true,a,"SON İZLEDİĞİN","İzlenenler listesi")},
+    sonfavori:function(a){listeAc(K_FAV,true,a,"SON FAVORİN","Favoriler listesi")},
+    bekleyen:function(a){listeAc(K_WANT,false,a,"EN UZUN BEKLEYEN","İzleyeceklerim listesi")},
+    zevkbilet:function(a){
+      /* Çok adımlı: en çok izlediğin/favorilediğin türü bulur, filtreye koyar, bilet çeker. "zevkbilet|2" ikinci en sevilen türü, "zevkbilet|film" ya da "dizi" sadece o kategoriyi kullanır. Sadece filtre ayarı, veriye dokunulmaz */
+      var m=sade(a), n=parseInt(m,10); n=(n>=1)?n:1;
+      var ks=enSevilenTur();
+      if(!ks.length){setTimeout(function(){say("Zevkini çıkarmak için önce birkaç yapımı favorile ya da izlendi işaretle")},50);return}
+      if(!ks[n-1]){setTimeout(function(){say("Sadece "+ks.length+" sevdiğin tür var, 1 ile "+ks.length+" arası söyle")},50);return}
+      var f="tur="+ks[n-1];
+      if(m.indexOf("dizi")>=0)f+=";kategori=dizi";else if(m.indexOf("film")>=0)f+=";kategori=film";
+      KOMUT.filtre(f);
+      setTimeout(function(){KOMUT.bilet();setTimeout(durumYolla,2500)},900);
+    },
     geri:function(){history.back()},
     yenile:function(){location.reload()}
   };
+  /* Alışkanlık listeleri: yeni=true en son eklenen başta, false en eski (en uzun bekleyen) başta; durum metniyle komutlar aynı sırayı kullanır */
+  function siraliListe(k,yeni){
+    var l=get(k).slice().sort(function(x,y){return yeni?((y.ek||0)-(x.ek||0)):((x.ek||0)-(y.ek||0))});
+    return l.filter(function(x){return x&&x.id});
+  }
+  function listeAc(k,yeni,a,etiket,ad){
+    /* Sadece okuma: seçilen yapımın biletini açar, listeye dokunmaz; numara dışındaysa uyarır */
+    var l=siraliListe(k,yeni), n=parseInt(a,10)||1;
+    if(!l.length){setTimeout(function(){say(ad+" şu an boş")},50);return}
+    if(n<1||!l[n-1]){numUyari(l,ad);return}
+    yapimAc(l[n-1].media,l[n-1].id,etiket);
+  }
+  function enSevilenTur(){
+    var f=get(K_FAV), g=get(K_SEEN), tum=[], gor={}, say2={};
+    f.concat(g).forEach(function(x){var k=keyOf(x); if(!gor[k]){gor[k]=1;tum.push(x)}});
+    tum.forEach(function(x){(x.genre_ids||[]).forEach(function(i){var ad=NAMES[i]; if(ad)say2[ad]=(say2[ad]||0)+1})});
+    var ks=Object.keys(say2).sort(function(x,y){return say2[y]-say2[x]});
+    return ks;
+  }
   function calistir(metin){
     var i=metin.indexOf("|");
     var ad=ascii(i<0?metin:metin.substring(0,i)).trim();
@@ -7856,12 +7889,14 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var pl=g.filter(function(x){return x.puan>0});
       if(pl.length){var top=pl.reduce(function(t,x){return t+x.puan},0)/pl.length; r+=" puan verdiklerinin ortalaması "+top.toFixed(1)+"/5 ("+pl.length+" film);"}
       var ad5=function(l,n){return l.slice().sort(function(x,y){return (y.ek||0)-(x.ek||0)}).slice(0,n).map(function(x){return x.title}).join(", ")};
-      if(g.length)r+=" son izlediklerin: "+ad5(g,4)+";";
+      var nm5=function(l,n){return l.slice(0,n).map(function(x,i){return (i+1)+") "+temizAd(x.title)}).join(", ")};
+      if(g.length)r+=" son izlediklerin (sonizlenen|1 ile açılır): "+nm5(siraliListe(K_SEEN,true),4)+";";
       var en=pl.filter(function(x){return x.puan>=5}); if(en.length)r+=" 5 yıldız verdiklerin: "+ad5(en,3)+";";
-      if(f.length)r+=" son favorilerin: "+ad5(f,4)+";";
-      if(w.length)r+=" izlenecek listesinde "+w.length+" yapım var, en yeni: "+ad5(w,3)+";";
+      if(f.length)r+=" son favorilerin (sonfavori|1 ile açılır): "+nm5(siraliListe(K_FAV,true),3)+";";
+      if(w.length)r+=" izlenecek listesinde "+w.length+" yapım var, en uzun bekleyenler (bekleyen|1 ile açılır): "+nm5(siraliListe(K_WANT,false),3)+";";
+      var zt=tl.length?tl[0].replace(/\s*\(\d+\)$/,""):""; if(zt)r+=" sevdiğin türden bilet için zevkbilet;";
       try{var yl=new Date().getFullYear(), yg=g.filter(function(x){return x.ek&&new Date(x.ek).getFullYear()===yl}); if(yg.length){var yd=yg.filter(function(x){return x.media==="tv"}).length; r+=" bu yıl "+yg.length+" yapım izledin ("+(yg.length-yd)+" film, "+yd+" dizi);"}}catch(e){}
-      return r.substring(0,620);
+      return r.substring(0,760);
     }catch(e){return ""}
   }
   function temizAd(x){return String(x||"").replace(/[\[\]]/g,"").substring(0,50)}
