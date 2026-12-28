@@ -8224,6 +8224,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
         s+=" Bu ayın görevleri ("+gdm.ay+"): "+gdl.join(", ")+(gdm.bitti?" (hepsi tamam)":"")+".";
         var kbl=kBadges(), kzn=kbl.filter(function(b){return b.kazandi});
         s+=" Rozetler: "+kzn.length+"/"+kbl.length+" kazanıldı"+(kzn.length?" ("+kzn.map(function(b){return b.ad}).slice(0,8).join(", ")+")":"")+".";
+        /* Sirada bekleyen rozetler (okuma): ne yapilirsa kazanilir */
+        var kbk=kbl.filter(function(b){return !b.kazandi}).slice(0,3);
+        if(kbk.length)s+=" Sıradaki rozetler: "+kbk.map(function(b){return b.ad+" ("+b.aciklama.substring(0,50)+")"}).join("; ")+".";
+        try{var psn=pasaportSay();if(psn>0)s+=" Pasaport: "+psn+" ülke.";}catch(e2){}
       }catch(e){}
       try{
         var tn={fav:"Favoriler",want:"İzleyeceklerim",seen:"İzlenenler"}[tab]||"?";
