@@ -7444,6 +7444,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       ekran("sahne"); var l=document.querySelectorAll("#sellers .seller"); var m=ascii(a).trim(); var n=parseInt(m,10);
       if(n>=1&&l[n-1]){l[n-1].click();return}
       for(var i=0;i<l.length;i++){var b=l[i].querySelector("b"); if(m&&b&&ascii(b.innerText).indexOf(m)>=0){l[i].click();return}}
+      setTimeout(function(){say(l.length?("Biletçi bulunamadı, "+l.length+" biletçi var: 1 ile "+l.length+" arası numara ya da ad söyle"):"Sahnede biletçi listesi şu an boş")},50);
     },
     rafsec:function(a){
       ekran("rafim"); var n=parseInt(a,10)||1; var k=document.querySelectorAll("#grid .cell");
@@ -7460,6 +7461,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var m=ascii(a); ekran("rafim");
       var id=m.indexOf("biz")===0?"bizBtn":(m.indexOf("atolye")===0?"atolyeBtn":(m.indexOf("pasaport")===0?"passBtn":(m.indexOf("gunluk")===0?"diaryBtn":(m.indexOf("yil")===0?"sumBtn":(m.indexOf("gorev")===0?"questBtn":(m.indexOf("rozet")===0?"badgeBtn":""))))));
       if(id)tikla($(id));
+      else setTimeout(function(){say("Hangi bölüm? Biz, atölye, pasaport, günlük, yıl, görev ya da rozet")},50);
     },
     neizlesem:function(a){
       ekran("kesfet");
@@ -7516,10 +7518,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       function bul(ad){var l=dugmeler();for(var i=0;i<l.length;i++){var sp=l[i].querySelector("span");if(sp&&ascii(sp.innerText).indexOf(ad)===0)return i}return -1}
       function ayarla(i,ac){var l=dugmeler();if(!l[i])return;var acik=l[i].classList.contains("on");if(acik!==ac)l[i].click()}
       if(m==="hepsi"||m==="hepsini"){for(var i=0;i<dugmeler().length;i++)ayarla(i,true);return}
-      if(m.charAt(0)==="+"||m.charAt(0)==="-"){var k=bul(m.substring(1).trim());if(k>=0)ayarla(k,m.charAt(0)==="+");return}
+      if(m.charAt(0)==="+"||m.charAt(0)==="-"){var k=bul(m.substring(1).trim());if(k>=0)ayarla(k,m.charAt(0)==="+");else setTimeout(function(){say("Salon bulunamadı: "+m.substring(1).trim().substring(0,30))},50);return}
       var ist=m.split(/[,;]/).map(function(x){return x.trim()}).filter(function(x){return x});
-      var hedef=[]; ist.forEach(function(x){var k=bul(x);if(k>=0)hedef.push(k)});
-      if(!hedef.length)return;
+      var hedef=[], yokS=[]; ist.forEach(function(x){var k=bul(x);if(k>=0)hedef.push(k);else yokS.push(x)});
+      if(!hedef.length){setTimeout(function(){say("Salon bulunamadı: "+yokS.join(", ").substring(0,40))},50);return}
       for(var j=0;j<dugmeler().length;j++)ayarla(j,hedef.indexOf(j)>=0);
     },
     salonyeni:function(a){
@@ -7549,14 +7551,16 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     kadifekart:function(a){
       /* Kadife'nin sohbette en son gosterdigi yapim kartlarindan N.'yi (ya da adini iceren) acar; veriye dokunmaz */
       ekran("kadife"); var l=kadifeKartlari(), m=ascii(a).trim()||"1", n=parseInt(m,10);
-      if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
+      if(String(n)===m){if(n>=1&&l[n-1]){l[n-1].click();return}numUyari(l,"Kadife'nin kartlarında");return}
       for(var i=0;i<l.length;i++){var im=l[i].querySelector("img"); if(im&&ascii(im.alt).indexOf(m)>=0){l[i].click();return}}
+      setTimeout(function(){say("Kadife'nin kartlarında bulunamadı: "+m.substring(0,30))},50);
     },
     kadifebuton:function(a){
       /* Kadife'nin mesajindaki izinli acma dugmesine basar: "kadifebuton|2" ya da "kadifebuton|pasaport" */
       ekran("kadife"); var l=kadifeDugmeleri(), m=sade(a)||"1", n=parseInt(m,10);
-      if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
+      if(String(n)===m){if(n>=1&&l[n-1]){l[n-1].click();return}setTimeout(function(){say(l.length?("Kadife'nin mesajında "+l.length+" düğme var, 1 ile "+l.length+" arası bir numara söyle"):"Kadife'nin mesajında açılacak düğme yok")},50);return}
       for(var i=0;i<l.length;i++){if(sade(l[i].textContent).indexOf(m)>=0){l[i].click();return}}
+      setTimeout(function(){say("Kadife'nin mesajında o düğme yok: "+m.substring(0,30))},50);
     },
     kadifehava:function(a){
       ekran("kadife"); var m=ascii(a).trim();
@@ -7589,6 +7593,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var l=document.querySelectorAll("#cast .who"), n=parseInt(m,10);
       if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
       for(var i=0;i<l.length;i++){var b=l[i].querySelector("b"); if(b&&ascii(b.innerText).indexOf(m)>=0){l[i].click();return}}
+      if(current)setTimeout(function(){say(l.length?("Oyuncu bulunamadı, kadroda "+l.length+" kişi var: 1 ile "+l.length+" arası numara ya da ad söyle"):"Bu yapımda oyuncu listesi yok")},50);
     },
     kisifilm:function(a){
       /* Acik kisi kartindaki N. yapimi acar */
