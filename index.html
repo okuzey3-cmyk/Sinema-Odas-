@@ -7730,8 +7730,10 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       /* Acik Sinema Pasaportum penceresindeki "Siradaki duraklar" dugmelerinden N.'ye (ya da ulke adini iceren) basar; sonuc filmler ovsec ile acilir */
       var m=ascii(a).trim(); if(!m)return;
       var l=document.querySelectorAll(".ov .durak button"), n=parseInt(m,10);
-      if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
+      if(String(n)===m){if(n>=1&&l[n-1]){l[n-1].click();return}numUyari(l,"Sıradaki duraklarda");return}
       for(var i=0;i<l.length;i++){if(ascii(l[i].innerText).indexOf(m)>=0){l[i].click();return}}
+      /* Pasaport acik degilse ya da durak bulunamazsa sessizce yutulmaz */
+      setTimeout(function(){say(l.length?("Durak bulunamadı: "+m.substring(0,30)):"Sıradaki durak yok, önce pasaportu aç (rafmenu|pasaport)")},50);
     },
     gunlukay:function(a){
       /* Acik Sinema Gunlugum takviminde onceki/sonraki aya gecer */
@@ -7744,28 +7746,34 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       var n=parseInt(a,10); if(!(n>=1))return;
       var l=document.querySelectorAll(".ov .cal .calGun.var");
       for(var i=0;i<l.length;i++){var u=l[i].querySelector("u"); if(u&&parseInt(u.innerText,10)===n){l[i].click();return}}
+      /* Gunluk acik degilse ya da o gun izlenen yapim yoksa sessizce yutulmaz */
+      setTimeout(function(){say(document.querySelector(".ov .cal")?("Ayın "+n+". gününde izlenen yapım yok"):"Günlük açık değil, önce günlüğü aç (rafmenu|gunluk)")},50);
     },
     duello:function(a){
       /* Acik BIZ penceresindeki Puan duellosu satirlarindan N.'ye (ya da film adini iceren) basar; film bileti acilir. Veriye dokunmaz */
       var m=ascii(a).trim(); if(!m)return;
       var l=document.querySelectorAll(".ov .duel"), n=parseInt(m,10);
-      if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
+      if(String(n)===m){if(n>=1&&l[n-1]){l[n-1].click();return}numUyari(l,"Puan düellosunda");return}
       for(var i=0;i<l.length;i++){if(ascii(l[i].innerText).indexOf(m)>=0){l[i].click();return}}
+      setTimeout(function(){say(l.length?("Düelloda bulunamadı: "+m.substring(0,30)):"Puan düellosu açık değil, önce BİZ ekranını aç (rafmenu|biz)")},50);
     },
     atolyefilm:function(a){
       /* Acik Sinema Atolyesi film secme ekraninda N. filmi (ya da adini iceren filmi) secer; veriye dokunmaz */
       var m=ascii(a).trim(); if(!m)return;
       var l=document.querySelectorAll(".ov .ovGrid img"), n=parseInt(m,10);
-      if(String(n)===m){if(n>=1&&l[n-1])l[n-1].click();return}
+      if(String(n)===m){if(n>=1&&l[n-1]){l[n-1].click();return}numUyari(l,"Atölyede");return}
       for(var i=0;i<l.length;i++){if(ascii(l[i].alt).indexOf(m)>=0){l[i].click();return}}
+      setTimeout(function(){say(l.length?("Atölyede bu film yok: "+m.substring(0,30)):"Film seçme ekranı açık değil, önce atölyeyi aç (rafmenu|atolye)")},50);
     },
     atolyemod:function(a){
       /* Filmi secilmis Atolye menusunden atmosfer/muzik/yonetmen/harita/duello bolumunu acar; "degistir" filmi degistirir */
       var m=ascii(a).trim(); if(!m)return;
       var k={atmosfer:"atmosfer",isik:"atmosfer",muzik:"muzik",sarki:"muzik",yonetmen:"yonetmen",senaryo:"yonetmen",harita:"harita",mekan:"harita",duello:"duello",sesli:"duello",degistir:"degistir"};
-      var h=null; for(var x in k){if(m.indexOf(x)===0){h=k[x];break}} if(!h)return;
+      var h=null; for(var x in k){if(m.indexOf(x)===0){h=k[x];break}}
+      if(!h){setTimeout(function(){say("Hangi bölüm? Atmosfer, müzik, yönetmen, harita, düello ya da değiştir")},50);return}
       var b=document.querySelectorAll(".ov button.ovBtn");
       for(var i=0;i<b.length;i++){if(ascii(b[i].innerText).indexOf(h)>=0){b[i].click();return}}
+      setTimeout(function(){say("Atölyede bu bölüm şu an yok: "+h)},50);
     },
     atolyeac:function(a){
       /* Cok adimli: Atolyeyi acar, filmi secer, istenen bolumu acar. Ornek: atolyeac|Inception;atmosfer */
@@ -7808,11 +7816,11 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     },
     devam:function(a){
       /* Kaldigin diziler listesinden N.'nin (ya da adini iceren dizinin) biletini acar; ilerleme kaydina dokunmaz */
-      var l=diziListesi(), x=listedenBul(l,a); if(x)yapimAc("tv",x.id,"KALDIĞIN DİZİ");
+      var l=diziListesi(), x=listedenBul(l,a,"Kaldığın diziler"); if(x)yapimAc("tv",x.id,"KALDIĞIN DİZİ");
     },
     takipac:function(a){
       /* Takip edilen yapimlardan N.'nin (ya da adini iceren) biletini acar; takip listesine dokunmaz */
-      var x=listedenBul(takipYapimlari(),a); if(x)yapimAc(x.media,x.id,"TAKİPTEKİ YAPIM");
+      var x=listedenBul(takipYapimlari(),a,"Takipteki yapımlar"); if(x)yapimAc(x.media,x.id,"TAKİPTEKİ YAPIM");
     },
     muzik:function(a){
       /* Film gecesi menusundeki "film oncesi muzik" dugmeleri: menu kapaliysa acar. Telefonda parlatir (kullanici dokunur), TV'de acar */
@@ -7912,11 +7920,13 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       .sort(function(a,b){return b.tarih-a.tarih});
   }
   function takipYapimlari(){return get(kTakipKey()).slice().reverse()}
-  function listedenBul(l,a){
+  function listedenBul(l,a,ad){
     var m=sade(a)||"1", n=parseInt(m,10);
-    if(String(n)===m)return l[n-1]||null;
+    ad=ad||"Listede";
+    if(!l.length){numUyari(l,ad);return null}
+    if(String(n)===m){if(l[n-1])return l[n-1];numUyari(l,ad);return null}
     for(var i=0;i<l.length;i++){if(sade(l[i].ad||l[i].title).indexOf(m)>=0)return l[i]}
-    if(l.length)setTimeout(function(){say("Listede bu adla bir yapım yok")},50);
+    setTimeout(function(){say("Listede bu adla bir yapım yok")},50);
     return null;
   }
   function yapimAc(media,id,etiket){
