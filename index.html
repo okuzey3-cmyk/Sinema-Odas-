@@ -7491,19 +7491,22 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       tikla($("matchBtn"));
       var ov=document.querySelector(".ov"); if(!ov)return;
       var tip=m.indexOf("dizi")>=0?"dizi":(m.indexOf("film")>=0?"film":"");
+      if(!tip&&m.indexOf("ayni")<0)setTimeout(function(){say("Eşleştirme film mi dizi mi? Film ya da dizi söyle")},50);
       var bl=ov.querySelectorAll("button");
       for(var i=0;tip&&i<bl.length;i++){if(ascii(bl[i].innerText).indexOf(tip)>=0&&bl[i].className.indexOf("ovBtn")>=0){bl[i].click();break}}
       if(m.indexOf("ayni")>=0){for(var j=0;j<bl.length;j++){if(ascii(bl[j].innerText).indexOf("ayni telefon")>=0){bl[j].click();break}}}
     },
-    begen:function(){var b=document.querySelector(".ov .swBtns .like");if(b)b.click()},
-    gec:function(){var b=document.querySelector(".ov .swBtns button");if(b&&b.className.indexOf("like")<0)b.click()},
+    begen:function(){var b=document.querySelector(".ov .swBtns .like");if(b){b.click();return}setTimeout(function(){say("Açık bir eşleştirme ya da oylama yok (önce eslestir ya da oyla de)")},50)},
+    gec:function(){var b=document.querySelector(".ov .swBtns button");if(b&&b.className.indexOf("like")<0){b.click();return}setTimeout(function(){say("Açık bir eşleştirme ya da oylama yok (önce eslestir ya da oyla de)")},50)},
     oyla:function(a){
       var m=ascii(a); ekran("kesfet");
       try{ovKapatHepsi()}catch(x){}
       tikla($("voteBtn"));
       var ov=document.querySelector(".ov"); if(!ov)return;
       var bl=ov.querySelectorAll(".ovSeg button");
-      for(var i=0;i<bl.length;i++){var t=ascii(bl[i].innerText);if((m.indexOf("kadife")>=0&&t.indexOf("kadife")>=0)||(m.indexOf("izle")>=0&&t.indexOf("izleyecek")>=0)){bl[i].click();break}}
+      var bulundu=false;
+      for(var i=0;i<bl.length;i++){var t=ascii(bl[i].innerText);if((m.indexOf("kadife")>=0&&t.indexOf("kadife")>=0)||(m.indexOf("izle")>=0&&t.indexOf("izleyecek")>=0)){bl[i].click();bulundu=true;break}}
+      if(!bulundu)setTimeout(function(){say("Neye oylayalım? Kadife ya da izlenecekler söyle")},50);
     },
     kadifeses:function(a){
       ekran("kadife"); var m=ascii(a); var b=$("kVoiceBtn"); if(!b)return;
@@ -7511,6 +7514,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
       if((m.indexOf("ac")===0||m==="1")&&!acik)b.click();
       else if((m.indexOf("kapa")===0||m==="0")&&acik)b.click();
       else if(!m)b.click();
+      else if(m.indexOf("ac")!==0&&m.indexOf("kapa")!==0&&m!=="0"&&m!=="1")setTimeout(function(){say("Kadife sesi açık mı kapalı mı? Aç ya da kapat söyle")},50);
     },
     salon:function(a){
       ekran("kesfet"); var m=ascii(a).trim(); if(!m)return;
@@ -7572,7 +7576,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     sesefekt:function(a){
       /* Ses efektleri ve titresim sesi (zarf, bilet, kutlama): sadece ayar, veri degismez */
       var m=ascii(a).trim(); var v=(m.indexOf("kapa")===0||m.indexOf("kis")===0||m==="0"||m.indexOf("hayir")===0)?"0":((m.indexOf("ac")===0||m.indexOf("acik")===0||m==="1"||m.indexOf("evet")===0)?"1":null);
-      if(v===null)return;
+      if(v===null){setTimeout(function(){say("Ses efektleri açık mı kapalı mı? Aç ya da kapat söyle")},50);return}
       try{localStorage.setItem("sinemaOdasi_sfx",v)}catch(e){}
       var e3=$("sfxSel"); if(e3)e3.value=v;
     },
@@ -8032,6 +8036,7 @@ setTimeout(function(){try{salonKontrol();ozelGunKontrol()}catch(e){}},6000);
     var ad={scKesfet:"Keşfet",scKadife:"Kadife (sohbet)",scYakinda:"Yakında",scSahne:"Sahne",scRafim:"Rafım"}[ek&&ek.id]||"?";
     var s="Ekran: "+ad+".";
     s+=uyariMetni();
+    try{s+=" Ses efektleri "+(sfxAcik()?"açık":"kapalı")+" (sesefekt|ac ya da sesefekt|kapat).";}catch(e){}
     s+=sahneMekanMetni();
     s+=atmosferMetni();
     s+=yarismaMetni();
